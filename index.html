@@ -192,6 +192,11 @@
       <label><input type="radio" name="platform" value="windows"><span>Windows 10 and 11</span></label>
       <label><input type="radio" name="platform" value="linux"><span>Linux (.deb: Debian, Ubuntu)</span></label>
     </fieldset>
+    <fieldset class="install-mode">
+      <legend>Windows installer</legend>
+      <label><input type="radio" name="installMode" value="user" checked><span>Just for me (no admin)</span></label>
+      <label><input type="radio" name="installMode" value="system"><span>All users (admin)</span></label>
+    </fieldset>
     <button type="submit" class="button download-go">Donate 20 € and download</button>
     <p class="download-note">The donation opens on PayPal in a new tab; the download starts here. <a href="https://github.com/andrea993/Equavela/releases">All releases and files</a></p>
   </form>
@@ -227,6 +232,7 @@ for (const gallery of document.querySelectorAll('.gallery')) {
   const form = dialog.querySelector('form');
   const custom = dialog.querySelector('.custom');
   const customInput = custom.querySelector('input');
+  const installModeField = dialog.querySelector('.install-mode');
   const go = dialog.querySelector('.download-go');
   const paypal = dialog.dataset.paypal;
   const releases = 'https://github.com/andrea993/Equavela/releases';
@@ -243,6 +249,7 @@ for (const gallery of document.querySelectorAll('.gallery')) {
   const euros = (value) => value.toLocaleString('en', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
   const refresh = () => {
     custom.hidden = form.amount.value !== 'other';
+    installModeField.hidden = form.platform.value !== 'windows';
     const value = amount();
     go.disabled = value === null;
     customInput.setAttribute('aria-invalid', String(value === null && customInput.value.trim() !== ''));
@@ -256,17 +263,26 @@ for (const gallery of document.querySelectorAll('.gallery')) {
 
   // The installer of the latest release (a pre-release too) that has one for the system.
   let latest = null;
-  const installer = async (platform) => {
+  const installer = async (platform, mode) => {
     latest ??= fetch('https://api.github.com/repos/andrea993/Equavela/releases?per_page=10')
       .then((response) => (response.ok ? response.json() : []))
       .catch(() => []);
-    const suffix = platform === 'linux' ? '.deb' : '-setup.exe';
-    for (const release of await latest) {
-      if (release.draft) continue;
-      const asset = (release.assets || []).find((item) => item.name.endsWith(suffix));
-      if (asset) return asset.browser_download_url;
+    const list = await latest;
+    const findAsset = (predicate) => {
+      for (const release of list) {
+        if (release.draft) continue;
+        const asset = (release.assets || []).find(predicate);
+        if (asset) return asset.browser_download_url;
+      }
+      return null;
+    };
+    if (platform === 'linux') return findAsset((item) => item.name.endsWith('.deb'));
+    if (mode === 'system') {
+      return findAsset((item) => item.name.endsWith('-system-setup.exe'))
+        || findAsset((item) => item.name.endsWith('-setup.exe'));
     }
-    return null;
+    return findAsset((item) => item.name.endsWith('-user-setup.exe'))
+      || findAsset((item) => item.name.endsWith('-setup.exe') && !item.name.endsWith('-system-setup.exe'));
   };
 
   for (const link of document.querySelectorAll('[data-download]')) {
@@ -274,7 +290,7 @@ for (const gallery of document.querySelectorAll('.gallery')) {
       event.preventDefault();
       refresh();
       dialog.showModal();
-      installer(form.platform.value);
+      installer(form.platform.value, form.installMode.value);
     });
   }
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
@@ -290,7 +306,7 @@ for (const gallery of document.querySelectorAll('.gallery')) {
       url.search = new URLSearchParams({ business: paypal, amount: value.toFixed(2), currency_code: 'EUR', item_name: 'Equavela' }).toString();
       window.open(url, '_blank', 'noopener');
     }
-    const file = await installer(form.platform.value);
+    const file = await installer(form.platform.value, form.installMode.value);
     dialog.close();
     window.location.href = file || releases;
   });
