@@ -157,6 +157,18 @@
   </div>
 </section>
 
+<section id="security" class="section security">
+  <p class="eyebrow">Security</p>
+  <h2>Julia code runs only when you trust it.</h2>
+  <p class="intro">A worksheet can contain Julia code. A worksheet file you did not make opens untrusted: its Julia blocks stay stopped, and nothing that calls Julia runs until you trust the file.</p>
+  <div class="ideas">
+    <article><h3>Your decision</h3><p>Equavela asks “Trust this worksheet?” the first time you press play on a Julia block. Trust is remembered for that file only, and you can withdraw it at any time.</p></article>
+    <article><h3>Trust is not a sandbox</h3><p>A trusted worksheet's Julia code runs with your permissions: it can read and write your files, use the network and install packages. Trust only code you have read, or whose author you trust.</p></article>
+    <article><h3>Mathematics still calculates</h3><p>Mathematics without Julia calculates in an untrusted worksheet too, including the built-in file functions, which read and write files with your permissions.</p></article>
+  </div>
+  <p class="intro">The details, and how to report a vulnerability privately, are in the <a href="https://github.com/andrea993/Equavela/blob/main/SECURITY.md">security policy</a>.</p>
+</section>
+
 <section id="documentation" class="section docs">
   <div>
     <p class="eyebrow">Learn the workspace</p>
