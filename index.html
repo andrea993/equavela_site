@@ -169,7 +169,7 @@
 </section>
 </main>
 
-<dialog id="download" class="download" aria-labelledby="download-title" data-paypal="">
+<dialog id="download" class="download" aria-labelledby="download-title" data-paypal="JVMYW9YWRTSDU">
   <form method="dialog" class="download-form">
     <button type="button" class="download-close" aria-label="Close" data-close>×</button>
     <h2 id="download-title">Download Equavela</h2>
@@ -187,6 +187,11 @@
       <span class="custom-field"><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="custom-hint"> €</span>
       <small id="custom-hint">Write 0 to download without donating.</small>
     </label>
+    <fieldset class="frequency">
+      <legend>How often</legend>
+      <label><input type="radio" name="frequency" value="once" checked><span>Once</span></label>
+      <label><input type="radio" name="frequency" value="monthly"><span>Every month</span></label>
+    </fieldset>
     <fieldset class="platforms">
       <legend>Your system</legend>
       <label><input type="radio" name="platform" value="windows"><span>Windows 10 and 11</span></label>
@@ -225,7 +230,8 @@ for (const gallery of document.querySelectorAll('.gallery')) {
 }
 
 // The download dialog: a donation amount (20 € preselected; downloading without a donation means
-// choosing Other and writing 0) and the system, then the installer of the latest release.
+// choosing Other and writing 0), once or every month, and the system, then the installer of the
+// latest release.
 (() => {
   const dialog = document.getElementById('download');
   if (!dialog || typeof dialog.showModal !== 'function') return;
@@ -233,6 +239,7 @@ for (const gallery of document.querySelectorAll('.gallery')) {
   const custom = dialog.querySelector('.custom');
   const customInput = custom.querySelector('input');
   const installModeField = dialog.querySelector('.install-mode');
+  const frequencyField = dialog.querySelector('.frequency');
   const go = dialog.querySelector('.download-go');
   const paypal = dialog.dataset.paypal;
   const releases = 'https://github.com/andrea993/Equavela/releases';
@@ -251,9 +258,11 @@ for (const gallery of document.querySelectorAll('.gallery')) {
     custom.hidden = form.amount.value !== 'other';
     installModeField.hidden = form.platform.value !== 'windows';
     const value = amount();
+    frequencyField.hidden = value === 0;
+    const monthly = form.frequency.value === 'monthly';
     go.disabled = value === null;
     customInput.setAttribute('aria-invalid', String(value === null && customInput.value.trim() !== ''));
-    go.textContent = value === null ? 'Choose an amount' : value === 0 ? 'Download' : 'Donate ' + euros(value) + ' and download';
+    go.textContent = value === null ? 'Choose an amount' : value === 0 ? 'Download' : 'Donate ' + euros(value) + (monthly ? ' a month' : '') + ' and download';
   };
   form.addEventListener('input', refresh);
   form.addEventListener('change', () => {
@@ -302,8 +311,12 @@ for (const gallery of document.querySelectorAll('.gallery')) {
     if (value === null) return;
     // The donation tab opens inside the click, so the browser does not block it.
     if (value > 0 && paypal) {
-      const url = new URL('https://www.paypal.com/donate/');
-      url.search = new URLSearchParams({ business: paypal, amount: value.toFixed(2), currency_code: 'EUR', item_name: 'Equavela' }).toString();
+      // A monthly donation is a PayPal subscription the donor can cancel from their account.
+      const monthly = form.frequency.value === 'monthly';
+      const url = new URL(monthly ? 'https://www.paypal.com/cgi-bin/webscr' : 'https://www.paypal.com/donate/');
+      url.search = new URLSearchParams(monthly
+        ? { cmd: '_xclick-subscriptions', business: paypal, item_name: 'Equavela', a3: value.toFixed(2), p3: '1', t3: 'M', src: '1', no_shipping: '1', currency_code: 'EUR' }
+        : { business: paypal, amount: value.toFixed(2), currency_code: 'EUR', item_name: 'Equavela' }).toString();
       window.open(url, '_blank', 'noopener');
     }
     const file = await installer(form.platform.value, form.installMode.value);
