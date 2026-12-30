@@ -12,5 +12,6 @@ worksheets:
     path: worksheets/Newton-method.eqv
   - id: ae844637-46cb-46aa-abce-b5bee266f502
     path: worksheets/Lotka-Volterra.eqv
-main_worksheet: 169ed5ce-034e-42ee-b749-e9b99f127ce4
+  - id: 567c6984-c309-49dc-a861-87a78e7bcd58
+    path: worksheets/pendulum-linearization.eqv
 environment: julia

@@ -1,0 +1,255 @@
+format: equavela-worksheet/3
+page:
+  size: A4
+  margins: {top: 54, right: 54, bottom: 54, left: 54}
+settings:
+  format.precision: 4
+regions:
+  - id: title
+    page: 1
+    at: [54, 54]
+    text:
+      width: full
+      text: |
+        {style=title}Linearizing a pendulum: three Jacobians
+
+        A damped pendulum held off-centre by a constant torque is linearized at its equilibrium. The Jacobian of the model is computed three ways: by hand, by automatic differentiation and by finite differences. The three linear models are compared with each other and with the nonlinear motion.
+  - id: h1
+    page: 1
+    at: [54, 172]
+    text: "{style=heading1}The model"
+  - id: t1
+    page: 1
+    at: [54, 198]
+    text:
+      width: full
+      text: |
+        The angle $θ$ obeys $θ'' == −a·sin(θ) − b·θ' + u$, with $a == g/L$ for gravity and length, damping $b$ and the torque $u$ per unit of inertia, all in units of $1/s$ and $1/s^2$. With the state $x == [θ; ω]$ the model is the vector function $F$.
+  - id: g
+    page: 1
+    at: [54, 248]
+    math: "g := 9.81"
+  - id: L
+    page: 1
+    at: [150, 248]
+    math: "L := 0.5"
+  - id: a
+    page: 1
+    at: [240, 248]
+    math: "a := g/L"
+  - id: b
+    page: 1
+    at: [340, 248]
+    math: "b := 0.4"
+  - id: u
+    page: 1
+    at: [430, 248]
+    math: "u := 8"
+  - id: F
+    page: 1
+    at: [54, 284]
+    math: "F(x) := [x[1]; −a·sin(x[0]) − b·x[1] + u]"
+  - id: t2
+    page: 1
+    at: [54, 330]
+    text:
+      width: full
+      text: |
+        At an equilibrium both rates vanish, so $ω == 0$ and $sin(θ) == u/a$. The torque holds the pendulum at about $24$ degrees.
+  - id: the
+    page: 1
+    at: [54, 362]
+    math: "θ_e := asin(u/a)"
+  - id: thev
+    page: 1
+    at: [180, 362]
+    math: "θ_e·180/π = "
+  - id: xe
+    page: 1
+    at: [300, 362]
+    math: "x_e := [θ_e; 0]"
+  - id: Fe
+    page: 1
+    at: [420, 362]
+    math: "F(x_e) = "
+  - id: h2
+    page: 1
+    at: [54, 418]
+    text: "{style=heading1}Three Jacobians"
+  - id: t3
+    page: 1
+    at: [54, 444]
+    text:
+      width: full
+      text: |
+        For a small deviation $y == x − x_e$ the motion follows $y' == A·y$, where $A$ is the Jacobian of $F$ at $x_e$.
+  - id: h3
+    page: 1
+    at: [54, 478]
+    text: "{style=heading2}By hand"
+  - id: t4
+    page: 1
+    at: [54, 500]
+    text:
+      width: full
+      text: |
+        Differentiating each component of $F$ by each state variable gives the matrix $J$. The symbolic arrow derives the same matrix from $F$ itself, as a check.
+  - id: J
+    page: 1
+    at: [54, 540]
+    math: "J(x) := [0, 1; −a·cos(x[0]), −b]"
+  - id: Js
+    page: 1
+    at: [300, 540]
+    math: "Jacob(F(x), x, 2) →"
+  - id: Ah
+    page: 1
+    at: [54, 590]
+    math: "A_h := J(x_e)"
+  - id: Ahv
+    page: 1
+    at: [190, 590]
+    math: "A_h = "
+  - id: h4
+    page: 1
+    at: [54, 644]
+    text: "{style=heading2}Automatic differentiation"
+  - id: t5
+    page: 1
+    at: [54, 666]
+    text:
+      width: full
+      text: |
+        The numeric $Jacob$ runs $F$ on dual numbers, which carry the derivative through every operation. Nothing is derived by hand and nothing is estimated, so the result is exact up to rounding.
+  - id: Aad
+    page: 1
+    at: [54, 712]
+    math: "A_ad := Jacob(F(x_e), x_e)"
+  - id: Aadv
+    page: 1
+    at: [300, 712]
+    math: "A_ad = "
+  - id: h5
+    page: 2
+    at: [54, 54]
+    text: "{style=heading2}Finite differences"
+  - id: t6
+    page: 2
+    at: [54, 76]
+    text:
+      width: full
+      text: |
+        The same $Jacob$, in a region set to Finite differences in the Differentiation tab, estimates each column from the change of $F$ over small steps, refined until the estimate meets the tolerance.
+  - id: Afd
+    page: 2
+    at: [54, 120]
+    math: "A_fd := Jacob(F(x_e), x_e)"
+    numeric:
+      derivatives: finite-differences
+  - id: Afdv
+    page: 2
+    at: [300, 120]
+    math: "A_fd = "
+  - id: h6
+    page: 2
+    at: [54, 182]
+    text: "{style=heading1}How far apart they are"
+  - id: t7
+    page: 2
+    at: [54, 208]
+    text:
+      width: full
+      text: |
+        The largest difference of any entry from the Jacobian by hand: automatic differentiation matches it exactly, finite differences are off by about $10^(−13)$, and so are their eigenvalues. Both describe a stable spiral that decays like $e^(−0.2·t)$ as it swings.
+  - id: ead
+    page: 2
+    at: [54, 270]
+    math: "max(\\vec(|A_ad − A_h|)) = "
+  - id: efd
+    page: 2
+    at: [300, 270]
+    math: "max(\\vec(|A_fd − A_h|)) = "
+  - id: eig
+    page: 2
+    at: [54, 302]
+    math: "λ := eigenvals(A_h)"
+  - id: eigv
+    page: 2
+    at: [190, 302]
+    math: "λ = "
+  - id: eigd
+    page: 2
+    at: [300, 302]
+    math: "|eigenvals(A_fd) − λ| = "
+  - id: h7
+    page: 2
+    at: [54, 362]
+    text: "{style=heading1}Linear against nonlinear"
+  - id: t8
+    page: 2
+    at: [54, 388]
+    text:
+      width: full
+      text: |
+        Released $0.3$ rad above the equilibrium, the pendulum is integrated over $8$ s by a fixed-step Runge–Kutta method, with the nonlinear model and with each of the three linear models.
+  - id: d
+    page: 2
+    at: [54, 432]
+    math: "δ := 0.3"
+  - id: Zn
+    page: 2
+    at: [140, 432]
+    math: "Z := rkfixed(x_e + [δ; 0], 0, 8, 800, f(t, x) ← F(x))"
+  - id: Yh
+    page: 2
+    at: [54, 480]
+    math: "Y_h := rkfixed([δ; 0], 0, 8, 800, f(t, y) ← A_h·y)"
+  - id: Yad
+    page: 2
+    at: [300, 480]
+    math: "Y_ad := rkfixed([δ; 0], 0, 8, 800, f(t, y) ← A_ad·y)"
+  - id: Yfd
+    page: 2
+    at: [54, 528]
+    math: "Y_fd := rkfixed([δ; 0], 0, 8, 800, f(t, y) ← A_fd·y)"
+  - id: tt
+    page: 2
+    at: [54, 566]
+    math: "t := Z⟨0⟩"
+  - id: drift
+    page: 2
+    at: [300, 528]
+    math: "max(\\vec(|Z⟨1⟩ − θ_e − Y_h⟨1⟩|)) = "
+  - id: plot1
+    page: 2
+    at: [54, 590]
+    plot:
+      version: 1
+      type: xy
+      size: [238, 150]
+      axes:
+        x: {title: "Time in s"}
+        y: {title: "Angle in rad"}
+      traces:
+        - {id: nl, x: "t", y: "Z⟨1⟩", show_in_legend: true, legend_label: "nonlinear", line: {color: "#00428D"}}
+        - {id: lin, x: "t", y: "\\vec(θ_e + Y_h⟨1⟩)", show_in_legend: true, legend_label: "linear", line: {color: "#01B5AF", style: dash}}
+  - id: plot2
+    page: 2
+    at: [303, 590]
+    plot:
+      version: 1
+      type: xy
+      size: [238, 150]
+      axes:
+        x: {title: "Time in s"}
+        y: {title: "Difference in rad"}
+      traces:
+        - {id: dfd, x: "t", y: "Y_fd⟨1⟩ − Y_h⟨1⟩", show_in_legend: true, legend_label: "finite differences", line: {color: "#D35400"}}
+        - {id: dad, x: "t", y: "Y_ad⟨1⟩ − Y_h⟨1⟩", show_in_legend: true, legend_label: "automatic", line: {color: "#00428D", style: dash}}
+  - id: t9
+    page: 2
+    at: [54, 748]
+    text:
+      width: full
+      text: |
+        Linearizing a swing of $0.3$ rad costs at most $0.017$ rad (left). The choice of Jacobian hardly matters (right): automatic differentiation reproduces the model by hand exactly, finite differences differ by about $10^(−14)$ rad.

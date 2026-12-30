@@ -125,6 +125,24 @@
       </div>
     </div>
   </article>
+
+  <article class="example">
+    <div class="example-text">
+      <p class="field">Dynamics and control</p>
+      <h3>Linearizing a pendulum</h3>
+      <p>A damped pendulum is held at <math><msub><mi>θ</mi><mi>e</mi></msub><mo>=</mo><msup><mn>24</mn><mo>°</mo></msup></math> by a constant torque. Its Jacobian at that equilibrium is computed three ways: by hand and checked with the symbolic arrow, by automatic differentiation, and by finite differences.</p>
+      <p>Automatic differentiation matches the Jacobian by hand exactly, finite differences to <math><mn>2.2</mn><mo>·</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></math>. The linear model follows a swing of <math><mn>0.3</mn><mspace width=".2em"/><mi mathvariant="normal">rad</mi></math> to within <math><mn>0.017</mn><mspace width=".2em"/><mi mathvariant="normal">rad</mi></math>.</p>
+      <ul class="tags"><li>automatic differentiation</li><li>Jacobian</li><li>symbolic check</li><li>differential equations</li></ul>
+      <a href="assets/examples/worksheets/pendulum-linearization.eqv" download>Download the worksheet ↓</a>
+    </div>
+    <div class="gallery" aria-label="Pendulum linearization worksheet">
+      <div class="slides">
+        <a href="assets/shots/linearization-1.webp"><img loading="lazy" src="assets/shots/linearization-1.webp" alt="The pendulum model, its equilibrium and the Jacobian by hand with its symbolic check"></a>
+        <a href="assets/shots/linearization-2.webp"><img loading="lazy" src="assets/shots/linearization-2.webp" alt="The Jacobian by finite differences and the differences between the three Jacobians"></a>
+        <a href="assets/shots/linearization-3.webp"><img loading="lazy" src="assets/shots/linearization-3.webp" alt="Nonlinear against linear motion, and the differences between the three linear models"></a>
+      </div>
+    </div>
+  </article>
 </section>
 
 <section id="projects" class="section examples">
