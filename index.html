@@ -185,12 +185,12 @@
 
 <section id="security" class="section security">
   <p class="eyebrow">Security</p>
-  <h2>Julia code runs only when you trust it.</h2>
-  <p class="intro">A worksheet can contain Julia code. A worksheet file you did not make opens untrusted: its Julia blocks stay stopped, and nothing that calls Julia runs until you trust the file.</p>
+  <h2>Julia code runs, and files are written, only when you trust the worksheet.</h2>
+  <p class="intro">A worksheet can contain Julia code. A worksheet file you did not make opens untrusted: its Julia blocks stay stopped, nothing that calls Julia runs, and the functions that write files are blocked until you trust the file.</p>
   <div class="ideas">
-    <article><h3>Your decision</h3><p>Equavela asks “Trust this worksheet?” the first time you press play on a Julia block. Trust is remembered for that file only, and you can withdraw it at any time.</p></article>
+    <article><h3>Your decision</h3><p>Equavela asks “Trust this worksheet?” the first time you press play on a Julia block, or when you choose “Trust this worksheet…” in the command palette. Trust is remembered for that file only, and you can withdraw it at any time.</p></article>
     <article><h3>Trust is not a sandbox</h3><p>A trusted worksheet's Julia code runs with your permissions: it can read and write your files, use the network and install packages. Trust only code you have read, or whose author you trust.</p></article>
-    <article><h3>Mathematics still calculates</h3><p>Mathematics without Julia calculates in an untrusted worksheet too, including the built-in file functions, which read and write files with your permissions.</p></article>
+    <article><h3>Mathematics still calculates</h3><p>Mathematics without Julia calculates in an untrusted worksheet too. The built-in functions that read files work without trust, so an untrusted worksheet can still read your files; the ones that write, such as <code>WRITEPRN</code> and <code>WRITECSV</code>, cannot run.</p></article>
   </div>
   <p class="intro">The details, and how to report a vulnerability privately, are in the <a href="https://github.com/andrea993/Equavela/blob/main/SECURITY.md">security policy</a>.</p>
 </section>
